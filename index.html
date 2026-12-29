@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>TimeSheet · Ventura Advogados</title>
+<link rel="icon" href="assets/icone.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<section id="entrada" class="entrada" hidden>
+  <form id="f-senha" class="entrada-caixa">
+    <img src="assets/logo-escuro.png" alt="Ventura Advogados" width="720" height="139">
+    <h1>TimeSheet</h1>
+    <label for="senha">Senha da equipe</label>
+    <input id="senha" type="password" autocomplete="current-password" required>
+    <button class="btn" type="submit">Entrar</button>
+    <p id="erro-senha" class="erro" role="alert"></p>
+  </form>
+</section>
+
+<div id="app" hidden>
+  <header class="topo">
+    <img src="assets/logo-escuro.png" alt="Ventura Advogados" width="720" height="139">
+    <nav aria-label="Seções">
+      <button data-aba="lancar">Lançar horas</button>
+      <button data-aba="lista">Lançamentos</button>
+      <button data-aba="cobranca">Cobrança</button>
+      <button data-aba="cadastros">Cadastros</button>
+    </nav>
+    <button id="sair" class="sair">Sair</button>
+  </header>
+  <p id="aviso-teste" class="aviso-teste" hidden>Modo de teste: nomes fictícios, e tudo o que você lançar fica só neste navegador.</p>
+
+  <main>
+    <section id="aba-lancar" class="aba lancar">
+      <form id="f-lanc" novalidate>
+        <h1 id="titulo-form">Lançar horas</h1>
+        <div class="linha">
+          <div class="campo"><label for="l-cliente">Cliente</label><select id="l-cliente" required></select></div>
+          <div class="campo"><label for="l-caso">Caso de faturamento</label><select id="l-caso" required></select></div>
+        </div>
+        <fieldset class="campo">
+          <legend>Quem trabalhou</legend>
+          <div id="l-profs" class="chips"></div>
+          <p class="dica" id="dica-prof">Marque mais de uma pessoa se fizeram juntas (reunião, por exemplo). Cada uma recebe o próprio lançamento, com o mesmo tempo.</p>
+        </fieldset>
+        <div class="campo">
+          <label for="l-ativ">Resumo do trabalho realizado</label>
+          <textarea id="l-ativ" rows="4" maxlength="3000" placeholder="Ex.: Revisão da apresentação e análise das informações enviadas pelo cliente."></textarea>
+        </div>
+        <div class="linha">
+          <div class="campo"><label for="l-data">Data</label><input id="l-data" type="date"></div>
+          <fieldset class="campo">
+            <legend>Tempo gasto</legend>
+            <div class="tempo">
+              <input id="l-h" type="number" min="0" max="24" inputmode="numeric" aria-label="Horas" placeholder="0"><span>h</span>
+              <input id="l-m" type="number" min="0" max="59" inputmode="numeric" aria-label="Minutos" placeholder="00"><span>min</span>
+            </div>
+            <div class="atalhos" id="atalhos"></div>
+          </fieldset>
+        </div>
+        <p id="erro-lanc" class="erro" role="alert"></p>
+        <div class="rodape-form">
+          <p class="previa"><span id="previa-det"></span><strong id="previa-val"></strong></p>
+          <button type="button" class="btn claro" id="cancelar" hidden>Cancelar</button>
+          <button type="submit" class="btn" id="salvar">Lançar</button>
+        </div>
+      </form>
+      <aside class="mes" aria-labelledby="mes-tit">
+        <h2 id="mes-tit"></h2>
+        <p class="mes-total" id="mes-total"></p>
+        <p class="mes-sub" id="mes-sub"></p>
+        <div id="mes-barras"></div>
+        <h3>Últimos lançamentos</h3>
+        <ul id="ultimos"></ul>
+      </aside>
+    </section>
+
+    <section id="aba-lista" class="aba" hidden>
+      <h1>Lançamentos</h1>
+      <div class="filtros">
+        <div class="campo"><label for="q-mes">Mês</label><input id="q-mes" type="month"></div>
+        <div class="campo"><label for="q-cliente">Cliente</label><select id="q-cliente"></select></div>
+        <div class="campo"><label for="q-prof">Profissional</label><select id="q-prof"></select></div>
+        <p class="soma" id="q-soma"></p>
+      </div>
+      <div class="rola"><table id="tab-lista"><thead><tr><th>Data</th><th>Cliente e caso</th><th>Profissional</th><th>Atividade</th><th class="n">Tempo</th><th class="n">Valor</th><th><span class="so-leitor">Ações</span></th></tr></thead><tbody></tbody></table></div>
+    </section>
+
+    <section id="aba-cobranca" class="aba" hidden>
+      <h1>Planilha de cobrança</h1>
+      <div class="filtros">
+        <div class="campo"><label for="c-cliente">Cliente</label><select id="c-cliente"></select></div>
+        <div class="campo"><label for="c-caso">Caso de faturamento</label><select id="c-caso"></select></div>
+        <div class="campo"><label for="c-de">Do mês</label><input id="c-de" type="month"></div>
+        <div class="campo"><label for="c-ate">Até o mês</label><input id="c-ate" type="month"></div>
+        <button class="btn" id="baixar">Baixar planilha (Excel)</button>
+      </div>
+      <p id="erro-cob" class="erro" role="alert"></p>
+      <div id="folha"></div>
+    </section>
+
+    <section id="aba-cadastros" class="aba" hidden>
+      <h1>Cadastros</h1>
+      <div class="colunas">
+        <div>
+          <h2>Clientes e casos</h2>
+          <form id="f-cli" class="cad">
+            <div class="campo"><label for="n-cliente">Cliente</label><input id="n-cliente" list="dl-cli" maxlength="120" required><datalist id="dl-cli"></datalist></div>
+            <div class="campo"><label for="n-caso">Caso de faturamento</label><input id="n-caso" maxlength="200" required></div>
+            <button class="btn">Adicionar</button>
+          </form>
+          <ul id="cad-cli" class="cad-lista"></ul>
+        </div>
+        <div>
+          <h2>Profissionais</h2>
+          <form id="f-prof" class="cad">
+            <div class="campo"><label for="n-sigla">Nome ou sigla</label><input id="n-sigla" maxlength="60" required></div>
+            <div class="campo"><label for="n-cat">Categoria</label><select id="n-cat"></select></div>
+            <button class="btn">Adicionar</button>
+          </form>
+          <ul id="cad-prof" class="cad-lista"></ul>
+        </div>
+      </div>
+      <p class="dica">Remover um cadastro não apaga as horas já lançadas.</p>
+    </section>
+  </main>
+</div>
+<div id="aviso" class="aviso" role="status"></div>
+<script src="app.js"></script>
+</body>
+</html>
