@@ -46,19 +46,19 @@ async function remoto(pedido) {
   dados = { sugestoes: [], ...r.dados };
 }
 function local(p) {
-  const d = JSON.parse(localStorage.getItem('ts-teste4') || 'null') || {
+  const d = JSON.parse(localStorage.getItem('ts-teste5') || 'null') || {
     lancamentos: [],
     clientes: [{ id: 'c1', cliente: 'Cliente Exemplo', caso: 'Consultoria Tributária', valorHora: 580 }, { id: 'c3', cliente: 'Empresa Modelo', caso: 'Consultoria Jurídica', valorHora: 740 }],
     profissionais: [{ id: 'p1', sigla: 'SÓCIO TESTE', categoria: 'SÓC' }, { id: 'p2', sigla: 'SÊNIOR TESTE', categoria: 'ADV SR' }, { id: 'p3', sigla: 'JÚNIOR TESTE', categoria: 'ADV JR' }],
     sugestoes: [
       { id: 's1', grupo: 'g1', tipo: 'email', data: '2026-12-10', cliente: 'Cliente Exemplo', caso: 'Contencioso', profissional: 'JÚNIOR TESTE', categoria: 'ADV JR', atividade: 'Finalização da impugnação e envio da minuta ao cliente.', minutos: 120, alerta: '', origem: 'Exemplo | Impugnação' },
       { id: 's2', grupo: 'g1', tipo: 'revisao', data: '2026-12-10', cliente: 'Cliente Exemplo', caso: 'Contencioso', profissional: 'SÓCIO TESTE', categoria: 'SÓC', atividade: 'Revisão da impugnação enviada ao cliente.', minutos: 30, alerta: '', origem: 'Exemplo | Impugnação' },
-      { id: 's3', grupo: 'g2', tipo: 'email', data: '2026-12-12', cliente: 'Cliente Exemplo', caso: '', profissional: 'SEM CADASTRO', categoria: '', atividade: 'Confirmação de recebimento de documentos.', minutos: 120, alerta: 'Mera confirmação de recebimento: avalie descartar ou reduzir.', origem: 'Exemplo | Documentos' }]
+      { id: 's3', grupo: 'g2', tipo: 'email', data: '2026-12-12', cliente: 'Empresa Modelo', caso: '', profissional: 'SEM CADASTRO', categoria: '', atividade: 'Confirmação de recebimento de documentos.', minutos: 120, alerta: 'Mera confirmação de recebimento: avalie descartar ou reduzir.', origem: 'Exemplo | Documentos' }]
   };
   if (p.acao === 'salvar') p.itens.forEach(i => { const k = d[p.tipo].findIndex(x => x.id === i.id); k < 0 ? d[p.tipo].push(i) : d[p.tipo][k] = i; });
   if (p.acao === 'excluir') d[p.tipo] = d[p.tipo].filter(x => x.id !== p.id);
   if (p.acao === 'decidir') { d.sugestoes = d.sugestoes.filter(x => x.id !== p.id); if (p.aprovar) d.lancamentos.push({ ...p.item, id: p.id }); }
-  localStorage.setItem('ts-teste4', JSON.stringify(d));
+  localStorage.setItem('ts-teste5', JSON.stringify(d));
   dados = d;
 }
 
@@ -172,18 +172,20 @@ function desenharMes() {
 const comAjustes = s => ({ ...s, ...rascunhos[s.id] });
 const taxaDe = s => (dados.clientes.find(c => c.cliente === s.cliente) || {}).valorHora || 0;
 const rotuloAprovar = s => `Aprovar ${hm(s.minutos)} · ${brl(valor({ minutos: s.minutos, valorHora: taxaDe(s) }))}`;
+const resumoCliente = l => { const n = new Set(l.map(s => s.grupo)).size; return `${n} ${n > 1 ? 'trabalhos' : 'trabalho'} · ${hm(somaMin(l))} · ${brl(somaVal(l.map(s => ({ minutos: s.minutos, valorHora: taxaDe(s) }))))}`; };
+const abertos = new Set(); // clientes com o bloco aberto nas sugestões
 function desenharSugestoes() {
   const todas = dados.sugestoes;
   $('s-conta').hidden = !todas.length; $('s-conta').textContent = todas.length;
-  opcoes($('s-cliente'), unicos(todas.map(s => s.cliente)), 'Todos'); opcoes($('s-prof'), unicos(todas.map(s => comAjustes(s).profissional)), 'Todos');
+  opcoes($('s-prof'), unicos(todas.map(s => comAjustes(s).profissional)), 'Todos');
   // o filtro por pessoa mostra o e-mail inteiro (trabalho + revisão)
   const p = $('s-prof').value, grupos = new Map();
-  todas.filter(s => !$('s-cliente').value || s.cliente === $('s-cliente').value).forEach(s => grupos.set(s.grupo, [...(grupos.get(s.grupo) || []), comAjustes(s)]));
+  todas.forEach(s => grupos.set(s.grupo, [...(grupos.get(s.grupo) || []), comAjustes(s)]));
   const lista = [...grupos.values()].filter(g => !p || g.some(s => s.profissional === p)).sort((a, b) => porData(a[0], b[0]));
   const linhas = lista.flat();
   $('s-soma').textContent = linhas.length ? `${linhas.length} ${linhas.length > 1 ? 'pendentes' : 'pendente'} · ${hm(somaMin(linhas))}` : '';
   const op = (v, atual, texto = v) => `<option value="${esc(v)}"${v === atual ? ' selected' : ''}>${esc(texto)}</option>`;
-  $('s-lista').innerHTML = lista.map(g => `<article class="email"><header><b>${esc(g[0].cliente)}</b><span>${dataBR(g[0].data)}</span><span>${esc(g[0].origem)}</span></header>
+  const cartao = g => `<article class="email"><header><b>${dataBR(g[0].data)}</b><span>${esc(g[0].origem)}</span></header>
     ${[...new Set(g.map(s => s.alerta).filter(Boolean))].map(a => `<p class="alerta">${esc(a)}</p>`).join('')}
     ${g.map(s => {
       const sem = !dados.profissionais.some(x => x.sigla === s.profissional);
@@ -193,14 +195,23 @@ function desenharSugestoes() {
       <div class="campo"><label for="h-${esc(s.id)}">Tempo</label><div class="tempo"><input id="h-${esc(s.id)}" type="number" min="0" max="24" data-campo="h" value="${Math.floor(s.minutos / 60)}" aria-label="Horas"><span>h</span><input type="number" min="0" max="59" data-campo="m" value="${s.minutos % 60}" aria-label="Minutos"><span>min</span></div></div>
       <label class="campo larga">Resumo do trabalho realizado<textarea rows="2" maxlength="3000" data-campo="atividade">${esc(s.atividade)}</textarea></label>
       <div class="sug-acoes"><button class="btn" data-aprovar="${esc(s.id)}">${rotuloAprovar(s)}</button><p class="erro" role="alert"></p><button class="link" data-descartar="${esc(s.id)}">Descartar</button></div></div>`;
-    }).join('')}</article>`).join('') || '<div class="folha vazio">Nenhuma sugestão pendente.</div>';
+    }).join('')}</article>`;
+  $('s-lista').innerHTML = unicos(lista.map(g => g[0].cliente)).map(c => {
+    const gs = lista.filter(g => g[0].cliente === c), l = gs.flat();
+    return `<details class="cliente" data-cliente="${esc(c)}"${abertos.has(c) ? ' open' : ''}><summary><b>${esc(c)}</b><span>${resumoCliente(l)}</span></summary>${gs.map(cartao).join('')}</details>`;
+  }).join('') || '<div class="folha vazio">Nenhuma sugestão pendente.</div>';
 }
-['s-cliente', 's-prof'].forEach(i => $(i).onchange = desenharSugestoes);
+$('s-prof').onchange = desenharSugestoes;
+$('s-lista').addEventListener('toggle', e => { const c = e.target.dataset.cliente; if (c) abertos[e.target.open ? 'add' : 'delete'](c); }, true);
 $('s-lista').addEventListener('input', e => {
   const el = e.target.closest('[data-sug]'), campo = e.target.dataset.campo; if (!el || !campo) return;
   const id = el.dataset.sug, r = rascunhos[id] = rascunhos[id] || {}, v = c => Number(el.querySelector(`[data-campo=${c}]`).value || 0);
   if (campo === 'h' || campo === 'm') r.minutos = v('h') * 60 + v('m'); else r[campo] = e.target.value;
   el.parentElement.querySelectorAll('[data-aprovar]').forEach(b => b.textContent = rotuloAprovar(comAjustes(dados.sugestoes.find(s => s.id === b.dataset.aprovar))));
+  const naTela = raiz => [...raiz.querySelectorAll('[data-sug]')].map(x => comAjustes(dados.sugestoes.find(s => s.id === x.dataset.sug)));
+  const bloco = el.closest('.cliente'), todas = naTela($('s-lista'));
+  bloco.querySelector('summary span').textContent = resumoCliente(naTela(bloco));
+  $('s-soma').textContent = `${todas.length} ${todas.length > 1 ? 'pendentes' : 'pendente'} · ${hm(somaMin(todas))}`;
 });
 $('s-lista').addEventListener('click', async e => {
   const b = e.target.closest('[data-aprovar],[data-descartar]'); if (!b) return;

@@ -143,3 +143,11 @@ td small{display:block;color:var(--suave)}
 .folha .honor{max-width:760px}
 @media(max-width:960px){.sug{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.sug{grid-template-columns:minmax(0,1fr)}.topo nav{flex-wrap:wrap;justify-content:flex-start}.topo nav button{padding:0 8px}.sug-acoes{flex-wrap:wrap}}
+.cliente{margin-bottom:14px}
+.cliente>summary{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;padding:16px 20px;background:#fff;border:1px solid var(--linha);border-radius:8px;cursor:pointer;list-style:none}
+.cliente>summary::-webkit-details-marker{display:none}
+.cliente>summary::before{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .15s}
+.cliente[open]>summary::before{transform:rotate(45deg)}
+.cliente>summary b{font-size:1.1rem}
+.cliente>summary span{margin-left:auto;font-variant-numeric:tabular-nums}
+.cliente[open]>summary{margin-bottom:14px}
