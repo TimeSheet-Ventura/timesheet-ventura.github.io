@@ -99,6 +99,10 @@ td small{display:block;color:var(--suave)}
 
 .colunas{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin:28px 0}
 .cad{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;margin:14px 0 18px}
+.cad-cli{grid-template-columns:1fr 1fr 96px auto}
+.cad-lista li>div{flex:1;min-width:0}
+.taxa{display:flex;align-items:center;gap:8px;font-weight:500;color:var(--suave);white-space:nowrap}
+.taxa input{width:96px;min-height:40px;padding:6px 8px;text-align:right;color:var(--texto)}
 .cad-lista{list-style:none;padding:0;border-top:2px solid var(--marinho)}
 .cad-lista li{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid var(--linha);padding:9px 0}
 .cad-lista small{color:var(--suave);display:block}
@@ -118,4 +122,4 @@ td small{display:block;color:var(--suave)}
 @media(prefers-reduced-motion:reduce){.aviso{transition:none}}
 @media(max-width:960px){.lancar,.colunas{grid-template-columns:minmax(0,1fr)}.topo{flex-wrap:wrap;gap:0 16px;padding:0 18px}.topo img{height:28px;margin:14px auto 8px 0}.topo nav{order:3;flex-basis:100%}.topo nav button{padding:0 12px}main{padding:26px 18px 70px}.aviso-teste{padding:9px 18px}}
 .topo nav{scrollbar-width:none}
-@media(max-width:600px){.topo nav{justify-content:space-between;gap:0}.topo nav button{padding:0 3px;font-size:.84rem}.linha,.cad{grid-template-columns:minmax(0,1fr)}.filtros .campo{max-width:none;flex-basis:100%}.folha-topo{flex-direction:column;align-items:flex-start}.folha-topo div{text-align:left}.soma{margin-left:0}.rodape-form{flex-wrap:wrap}.previa{flex-basis:100%}.rodape-form .btn{flex:1}}
+@media(max-width:600px){.topo nav{justify-content:space-between;gap:0}.topo nav button{padding:0 3px;font-size:.84rem}.linha,.cad,.cad-cli{grid-template-columns:minmax(0,1fr)}.filtros .campo{max-width:none;flex-basis:100%}.folha-topo{flex-direction:column;align-items:flex-start}.folha-topo div{text-align:left}.soma{margin-left:0}.rodape-form{flex-wrap:wrap}.previa{flex-basis:100%}.rodape-form .btn{flex:1}}
