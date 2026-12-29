@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilo.css?v=3">
+<link rel="stylesheet" href="estilo.css?v=4">
 </head>
 <body>
 
@@ -44,7 +44,6 @@
         <h1 id="titulo-form">Lançar horas</h1>
         <div class="linha">
           <div class="campo"><label for="l-cliente">Cliente</label><select id="l-cliente" required></select></div>
-          <div class="campo"><label for="l-caso">Caso de faturamento</label><select id="l-caso" required></select></div>
         </div>
         <fieldset class="campo">
           <legend>Quem trabalhou</legend>
@@ -103,14 +102,13 @@
         <div class="campo"><label for="q-prof">Profissional</label><select id="q-prof"></select></div>
         <p class="soma" id="q-soma"></p>
       </div>
-      <div class="rola"><table id="tab-lista"><thead><tr><th>Data</th><th>Cliente e caso</th><th>Profissional</th><th>Atividade</th><th class="n">Tempo</th><th class="n">Valor</th><th><span class="so-leitor">Ações</span></th></tr></thead><tbody></tbody></table></div>
+      <div class="rola"><table id="tab-lista"><thead><tr><th>Data</th><th>Cliente</th><th>Profissional</th><th>Atividade</th><th class="n">Tempo</th><th class="n">Valor</th><th><span class="so-leitor">Ações</span></th></tr></thead><tbody></tbody></table></div>
     </section>
 
     <section id="aba-cobranca" class="aba" hidden>
       <h1>Planilha de cobrança</h1>
       <div class="filtros">
         <div class="campo"><label for="c-cliente">Cliente</label><select id="c-cliente"></select></div>
-        <div class="campo"><label for="c-caso">Caso de faturamento</label><select id="c-caso"></select></div>
         <div class="campo"><label for="c-de">Do mês</label><input id="c-de" type="month"></div>
         <div class="campo"><label for="c-ate">Até o mês</label><input id="c-ate" type="month"></div>
         <button class="btn" id="baixar">Baixar planilha (Excel)</button>
@@ -123,10 +121,9 @@
       <h1>Cadastros</h1>
       <div class="colunas">
         <div>
-          <h2>Clientes e casos</h2>
+          <h2>Clientes</h2>
           <form id="f-cli" class="cad cad-cli">
-            <div class="campo"><label for="n-cliente">Cliente</label><input id="n-cliente" list="dl-cli" maxlength="120" required><datalist id="dl-cli"></datalist></div>
-            <div class="campo"><label for="n-caso">Caso de faturamento</label><input id="n-caso" maxlength="200" required></div>
+            <div class="campo"><label for="n-cliente">Cliente</label><input id="n-cliente" maxlength="120" required></div>
             <div class="campo"><label for="n-valor">R$/hora</label><input id="n-valor" type="number" min="1" step="0.01" required></div>
             <button class="btn">Adicionar</button>
           </form>
@@ -147,6 +144,6 @@
   </main>
 </div>
 <div id="aviso" class="aviso" role="status"></div>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

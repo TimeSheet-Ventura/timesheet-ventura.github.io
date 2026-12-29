@@ -1,7 +1,8 @@
 'use strict';
 /* ===== CONFIGURAÇÃO ===== */
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx4-2icdiUTBNILxHseb_GZGCLHtxNVFQIZJfVOugp3eAA0c9o27nqgaupiRPUPtcT29g/exec';
-const VALOR_PADRAO = 580;   // sugestão de R$ por hora ao cadastrar um cliente; o valor de cada caso fica no cadastro
+const VALOR_PADRAO = 580;   // sugestão de R$ por hora ao cadastrar um cliente; o valor de cada um fica no cadastro
+const CASO = 'Consultoria Tributária'; // todos os contratos de time sheet são deste tipo
 const TESTE = !SCRIPT_URL || location.search === '?teste'; // ?teste no endereço: dados fictícios, só neste navegador
 /* ======================== */
 
@@ -45,9 +46,9 @@ async function remoto(pedido) {
   dados = { sugestoes: [], ...r.dados };
 }
 function local(p) {
-  const d = JSON.parse(localStorage.getItem('ts-teste3') || 'null') || {
+  const d = JSON.parse(localStorage.getItem('ts-teste4') || 'null') || {
     lancamentos: [],
-    clientes: [{ id: 'c1', cliente: 'Cliente Exemplo', caso: 'Consultoria Tributária', valorHora: 580 }, { id: 'c2', cliente: 'Cliente Exemplo', caso: 'Contencioso', valorHora: 580 }, { id: 'c3', cliente: 'Empresa Modelo', caso: 'Consultoria Jurídica', valorHora: 740 }],
+    clientes: [{ id: 'c1', cliente: 'Cliente Exemplo', caso: 'Consultoria Tributária', valorHora: 580 }, { id: 'c3', cliente: 'Empresa Modelo', caso: 'Consultoria Jurídica', valorHora: 740 }],
     profissionais: [{ id: 'p1', sigla: 'SÓCIO TESTE', categoria: 'SÓC' }, { id: 'p2', sigla: 'SÊNIOR TESTE', categoria: 'ADV SR' }, { id: 'p3', sigla: 'JÚNIOR TESTE', categoria: 'ADV JR' }],
     sugestoes: [
       { id: 's1', grupo: 'g1', tipo: 'email', data: '2026-12-10', cliente: 'Cliente Exemplo', caso: 'Contencioso', profissional: 'JÚNIOR TESTE', categoria: 'ADV JR', atividade: 'Finalização da impugnação e envio da minuta ao cliente.', minutos: 120, alerta: '', origem: 'Exemplo | Impugnação' },
@@ -57,7 +58,7 @@ function local(p) {
   if (p.acao === 'salvar') p.itens.forEach(i => { const k = d[p.tipo].findIndex(x => x.id === i.id); k < 0 ? d[p.tipo].push(i) : d[p.tipo][k] = i; });
   if (p.acao === 'excluir') d[p.tipo] = d[p.tipo].filter(x => x.id !== p.id);
   if (p.acao === 'decidir') { d.sugestoes = d.sugestoes.filter(x => x.id !== p.id); if (p.aprovar) d.lancamentos.push({ ...p.item, id: p.id }); }
-  localStorage.setItem('ts-teste3', JSON.stringify(d));
+  localStorage.setItem('ts-teste4', JSON.stringify(d));
   dados = d;
 }
 
@@ -74,7 +75,6 @@ async function ocupado(botao, texto, fn) {
 }
 // Clientes do cadastro + clientes que já têm horas (mesmo se removidos do cadastro)
 const clientesTodos = () => unicos([...dados.clientes, ...dados.lancamentos].map(x => x.cliente));
-const casosDe = (cliente, fontes) => unicos(fontes.filter(x => x.cliente === cliente).map(x => x.caso));
 
 function abrir(aba) {
   document.querySelectorAll('.aba').forEach(s => s.hidden = s.id !== 'aba-' + aba);
@@ -86,22 +86,17 @@ function abrir(aba) {
 function desenharForm() {
   const fontes = editando ? [...dados.clientes, editando] : dados.clientes;
   opcoes($('l-cliente'), unicos(fontes.map(c => c.cliente)), 'Escolha o cliente');
-  desenharCasos();
   const marcados = profsMarcados().map(p => p.sigla);
   let profs = [...dados.profissionais].sort((a, b) => a.sigla.localeCompare(b.sigla, 'pt-BR'));
   if (editando && !profs.some(p => p.sigla === editando.profissional)) profs.push({ sigla: editando.profissional, categoria: editando.categoria });
   $('l-profs').innerHTML = profs.map(p => `<label><input type="${editando ? 'radio' : 'checkbox'}" name="prof" value="${esc(p.sigla)}" data-cat="${esc(p.categoria)}"${marcados.includes(p.sigla) ? ' checked' : ''}><span>${esc(p.sigla)}<small>${esc(p.categoria)}</small></span></label>`).join('') || '<p class="dica">Adicione os profissionais em Cadastros.</p>';
 }
-function desenharCasos() {
-  const cli = $('l-cliente').value, casos = casosDe(cli, editando ? [...dados.clientes, editando] : dados.clientes);
-  opcoes($('l-caso'), casos, casos.length === 1 ? null : cli ? 'Escolha o caso' : 'Escolha o cliente primeiro');
-}
 const profsMarcados = () => [...document.querySelectorAll('[name=prof]:checked')].map(i => ({ sigla: i.value, categoria: i.dataset.cat }));
-const taxaCadastro = () => (dados.clientes.find(c => c.cliente === $('l-cliente').value && c.caso === $('l-caso').value) || {}).valorHora || 0;
+const taxaCadastro = () => (dados.clientes.find(c => c.cliente === $('l-cliente').value) || {}).valorHora || 0;
 // ao lançar, vale o valor do cadastro; ao editar, o valor daquele lançamento
 const taxaForm = () => editando ? Number($('l-valor').value) : taxaCadastro();
-function trocouCaso() {
-  if (editando) $('l-valor').value = $('l-cliente').value === editando.cliente && $('l-caso').value === editando.caso ? editando.valorHora : taxaCadastro() || '';
+function trocouCliente() {
+  if (editando) $('l-valor').value = $('l-cliente').value === editando.cliente ? editando.valorHora : taxaCadastro() || '';
   previa();
 }
 const minutosForm = () => Number($('l-h').value || 0) * 60 + Number($('l-m').value || 0);
@@ -113,19 +108,18 @@ function previa() {
 function erroForm() {
   const m = minutosForm(), min = Number($('l-m').value || 0), h = Number($('l-h').value || 0);
   if (!$('l-cliente').value) return ['l-cliente', 'Escolha o cliente.'];
-  if (!$('l-caso').value) return ['l-caso', 'Escolha o caso de faturamento.'];
   if (!profsMarcados().length) return [null, 'Marque quem trabalhou.'];
   if (!$('l-ativ').value.trim()) return ['l-ativ', 'Escreva o resumo do trabalho realizado.'];
   if (!$('l-data').value) return ['l-data', 'Informe a data.'];
   if (!Number.isInteger(m) || h < 0 || min < 0 || min > 59 || m <= 0 || m > 1440) return ['l-h', 'Informe o tempo gasto em horas e minutos (de 1 minuto a 24 horas).'];
-  if (!(taxaForm() > 0)) return [editando ? 'l-valor' : null, 'Informe o valor da hora deste caso (em Cadastros).'];
+  if (!(taxaForm() > 0)) return [editando ? 'l-valor' : null, 'Informe o valor da hora deste cliente (em Cadastros).'];
 }
 $('f-lanc').addEventListener('submit', async e => {
   e.preventDefault();
   const erro = erroForm();
   $('erro-lanc').textContent = erro ? erro[1] : '';
   if (erro) { if (erro[0]) $(erro[0]).focus(); return; }
-  const base = { data: $('l-data').value, cliente: $('l-cliente').value, caso: $('l-caso').value, atividade: $('l-ativ').value.trim(), minutos: minutosForm(), valorHora: taxaForm() };
+  const base = { data: $('l-data').value, cliente: $('l-cliente').value, caso: CASO, atividade: $('l-ativ').value.trim(), minutos: minutosForm(), valorHora: taxaForm() };
   pendentes = pendentes || {};
   const itens = profsMarcados().map(p => ({
     ...base, profissional: p.sigla,
@@ -151,7 +145,7 @@ function limparForm() {
 }
 function editar(l) {
   limparForm(); editando = l; desenharForm();
-  $('l-cliente').value = l.cliente; desenharCasos(); $('l-caso').value = l.caso;
+  $('l-cliente').value = l.cliente;
   document.querySelectorAll('[name=prof]').forEach(i => i.checked = i.value === l.profissional);
   $('l-ativ').value = l.atividade; $('l-data').value = l.data;
   $('l-h').value = Math.floor(l.minutos / 60); $('l-m').value = l.minutos % 60;
@@ -160,8 +154,7 @@ function editar(l) {
   previa(); abrir('lancar');
 }
 $('cancelar').onclick = () => { limparForm(); abrir('lista'); };
-$('l-cliente').onchange = () => { desenharCasos(); trocouCaso(); };
-$('l-caso').onchange = trocouCaso;
+$('l-cliente').onchange = trocouCliente;
 $('f-lanc').addEventListener('input', previa);
 $('atalhos').innerHTML = [15, 30, 45, 60, 90, 120, 180].map(m => `<button type="button" data-m="${m}">${m < 60 ? m + ' min' : hm(m).replace('h00', 'h')}</button>`).join('');
 $('atalhos').onclick = e => { const m = +e.target.dataset.m; if (!m) return; $('l-h').value = Math.floor(m / 60); $('l-m').value = m % 60; previa(); };
@@ -177,7 +170,7 @@ function desenharMes() {
 
 /* ---------- sugestões ---------- */
 const comAjustes = s => ({ ...s, ...rascunhos[s.id] });
-const taxaDe = s => (dados.clientes.find(c => c.cliente === s.cliente && c.caso === s.caso) || dados.clientes.find(c => c.cliente === s.cliente) || {}).valorHora || 0;
+const taxaDe = s => (dados.clientes.find(c => c.cliente === s.cliente) || {}).valorHora || 0;
 const rotuloAprovar = s => `Aprovar ${hm(s.minutos)} · ${brl(valor({ minutos: s.minutos, valorHora: taxaDe(s) }))}`;
 function desenharSugestoes() {
   const todas = dados.sugestoes;
@@ -193,11 +186,10 @@ function desenharSugestoes() {
   $('s-lista').innerHTML = lista.map(g => `<article class="email"><header><b>${esc(g[0].cliente)}</b><span>${dataBR(g[0].data)}</span><span>${esc(g[0].origem)}</span></header>
     ${[...new Set(g.map(s => s.alerta).filter(Boolean))].map(a => `<p class="alerta">${esc(a)}</p>`).join('')}
     ${g.map(s => {
-      const casos = casosDe(s.cliente, dados.clientes), sem = !dados.profissionais.some(x => x.sigla === s.profissional);
+      const sem = !dados.profissionais.some(x => x.sigla === s.profissional);
       return `<div class="sug" data-sug="${esc(s.id)}"><h3>${s.tipo === 'revisao' ? 'Revisão do sócio' : 'Trabalho'}</h3>
       <label class="campo">Data<input type="date" data-campo="data" value="${esc(s.data)}"></label>
       <label class="campo">Profissional<select data-campo="profissional">${sem ? op(s.profissional, s.profissional, s.profissional + ' (sem cadastro)') : ''}${dados.profissionais.map(x => x.sigla).sort().map(x => op(x, s.profissional)).join('')}</select></label>
-      <label class="campo">Caso de faturamento<select data-campo="caso">${casos.includes(s.caso) ? '' : op('', '', 'Escolha o caso (novos: em Cadastros)')}${casos.map(x => op(x, s.caso)).join('')}</select></label>
       <div class="campo"><label for="h-${esc(s.id)}">Tempo</label><div class="tempo"><input id="h-${esc(s.id)}" type="number" min="0" max="24" data-campo="h" value="${Math.floor(s.minutos / 60)}" aria-label="Horas"><span>h</span><input type="number" min="0" max="59" data-campo="m" value="${s.minutos % 60}" aria-label="Minutos"><span>min</span></div></div>
       <label class="campo larga">Resumo do trabalho realizado<textarea rows="2" maxlength="3000" data-campo="atividade">${esc(s.atividade)}</textarea></label>
       <div class="sug-acoes"><button class="btn" data-aprovar="${esc(s.id)}">${rotuloAprovar(s)}</button><p class="erro" role="alert"></p><button class="link" data-descartar="${esc(s.id)}">Descartar</button></div></div>`;
@@ -208,20 +200,16 @@ $('s-lista').addEventListener('input', e => {
   const el = e.target.closest('[data-sug]'), campo = e.target.dataset.campo; if (!el || !campo) return;
   const id = el.dataset.sug, r = rascunhos[id] = rascunhos[id] || {}, v = c => Number(el.querySelector(`[data-campo=${c}]`).value || 0);
   if (campo === 'h' || campo === 'm') r.minutos = v('h') * 60 + v('m'); else r[campo] = e.target.value;
-  if (campo === 'caso') el.parentElement.querySelectorAll('[data-sug]').forEach(o => { // o caso do e-mail vale também para a revisão
-    const s = o.querySelector('[data-campo=caso]'); if (o === el || s.value) return;
-    s.value = r.caso; (rascunhos[o.dataset.sug] = rascunhos[o.dataset.sug] || {}).caso = r.caso;
-  });
   el.parentElement.querySelectorAll('[data-aprovar]').forEach(b => b.textContent = rotuloAprovar(comAjustes(dados.sugestoes.find(s => s.id === b.dataset.aprovar))));
 });
 $('s-lista').addEventListener('click', async e => {
   const b = e.target.closest('[data-aprovar],[data-descartar]'); if (!b) return;
   const el = b.closest('[data-sug]'), id = el.dataset.sug, aprovar = !!b.dataset.aprovar, s = comAjustes(dados.sugestoes.find(x => x.id === id)), erro = el.querySelector('.erro');
   const p = dados.profissionais.find(x => x.sigla === s.profissional), min = Number(el.querySelector('[data-campo=m]').value || 0);
-  erro.textContent = !aprovar ? '' : !p ? 'Cadastre este profissional em Cadastros ou escolha outro.' : !s.caso ? 'Escolha o caso de faturamento.' : !s.data ? 'Informe a data.' : !s.atividade.trim() ? 'Escreva o resumo do trabalho.'
-    : !Number.isInteger(s.minutos) || s.minutos <= 0 || s.minutos > 1440 || min < 0 || min > 59 ? 'Informe um tempo entre 1 minuto e 24 horas.' : !(taxaDe(s) > 0) ? 'Falta o valor da hora deste caso em Cadastros.' : '';
+  erro.textContent = !aprovar ? '' : !p ? 'Cadastre este profissional em Cadastros ou escolha outro.' : !s.data ? 'Informe a data.' : !s.atividade.trim() ? 'Escreva o resumo do trabalho.'
+    : !Number.isInteger(s.minutos) || s.minutos <= 0 || s.minutos > 1440 || min < 0 || min > 59 ? 'Informe um tempo entre 1 minuto e 24 horas.' : !(taxaDe(s) > 0) ? 'Falta o valor da hora deste cliente em Cadastros.' : '';
   if (erro.textContent) return;
-  const item = aprovar && { data: s.data, cliente: s.cliente, caso: s.caso, profissional: s.profissional, categoria: p.categoria, atividade: s.atividade.trim(), minutos: s.minutos, valorHora: taxaDe(s) };
+  const item = aprovar && { data: s.data, cliente: s.cliente, caso: CASO, profissional: s.profissional, categoria: p.categoria, atividade: s.atividade.trim(), minutos: s.minutos, valorHora: taxaDe(s) };
   el.querySelectorAll('button').forEach(x => x.disabled = true); b.textContent = aprovar ? 'Aprovando…' : 'Descartando…';
   try { await api({ acao: 'decidir', id, aprovar, item }); delete rascunhos[id]; avisar(aprovar ? 'Aprovado e lançado.' : 'Sugestão descartada.'); desenhar(); }
   catch (err) { el.querySelectorAll('button').forEach(x => x.disabled = false); el.querySelector('[data-aprovar]').textContent = rotuloAprovar(s); el.querySelector('[data-descartar]').textContent = 'Descartar'; erro.textContent = err.message; }
@@ -231,7 +219,7 @@ $('s-lista').addEventListener('click', async e => {
 function desenharLista() {
   const l = dados.lancamentos.filter(x => (!$('q-mes').value || x.data.startsWith($('q-mes').value)) && (!$('q-cliente').value || x.cliente === $('q-cliente').value) && (!$('q-prof').value || x.profissional === $('q-prof').value)).sort((a, b) => porData(b, a));
   $('q-soma').textContent = `${hm(somaMin(l))} · ${brl(somaVal(l))}`;
-  $('tab-lista').tBodies[0].innerHTML = l.map(x => `<tr><td class="nw">${dataBR(x.data)}</td><td>${esc(x.cliente)}<small>${esc(x.caso)}</small></td><td class="nw">${esc(x.profissional)}<small>${esc(x.categoria)}</small></td><td class="ativ">${esc(x.atividade)}</td><td class="n">${hm(x.minutos)}</td><td class="n">${brl(valor(x))}<small>${brl(x.valorHora)}/h</small></td><td class="acoes"><button class="link" data-editar="${esc(x.id)}">Editar</button><button class="link" data-tipo="lancamentos" data-excluir="${esc(x.id)}">Excluir</button></td></tr>`).join('') || '<tr><td colspan="7" class="vazio">Nenhum lançamento com esses filtros.</td></tr>';
+  $('tab-lista').tBodies[0].innerHTML = l.map(x => `<tr><td class="nw">${dataBR(x.data)}</td><td>${esc(x.cliente)}</td><td class="nw">${esc(x.profissional)}<small>${esc(x.categoria)}</small></td><td class="ativ">${esc(x.atividade)}</td><td class="n">${hm(x.minutos)}</td><td class="n">${brl(valor(x))}<small>${brl(x.valorHora)}/h</small></td><td class="acoes"><button class="link" data-editar="${esc(x.id)}">Editar</button><button class="link" data-tipo="lancamentos" data-excluir="${esc(x.id)}">Excluir</button></td></tr>`).join('') || '<tr><td colspan="7" class="vazio">Nenhum lançamento com esses filtros.</td></tr>';
 }
 ['q-mes', 'q-cliente', 'q-prof'].forEach(i => $(i).onchange = desenharLista);
 document.addEventListener('click', async e => {
@@ -254,9 +242,9 @@ function mesesRef(de, ate) {
   return de === ate ? `${f(de)}/${a}` : a === b ? `${f(de)}-${f(ate)}/${b}` : `${f(de)}/${a}-${f(ate)}/${b}`;
 }
 function cobranca() {
-  const cliente = $('c-cliente').value, caso = $('c-caso').value, de = $('c-de').value, ate = $('c-ate').value;
-  if (!cliente || !caso || !de || !ate) return null;
-  const linhas = dados.lancamentos.filter(x => x.cliente === cliente && x.caso === caso && x.data.slice(0, 7) >= de && x.data.slice(0, 7) <= ate).sort(porData);
+  const cliente = $('c-cliente').value, caso = CASO, de = $('c-de').value, ate = $('c-ate').value;
+  if (!cliente || !de || !ate) return null;
+  const linhas = dados.lancamentos.filter(x => x.cliente === cliente && x.data.slice(0, 7) >= de && x.data.slice(0, 7) <= ate).sort(porData);
   // Como no modelo do escritório: honorários por categoria. Se o valor da hora mudou no período, uma linha para cada valor.
   const taxas = [...new Set(linhas.map(x => x.valorHora))].sort((a, b) => a - b);
   const categorias = Object.keys(CATEGORIAS).flatMap(categoria => taxas.map(valorHora => {
@@ -270,17 +258,15 @@ function desenharCobranca() {
   $('erro-cob').textContent = invertido ? 'O mês final precisa ser igual ou posterior ao inicial.' : '';
   $('baixar').disabled = !c || !c.linhas.length;
   if (!c || !c.linhas.length) {
-    $('folha').innerHTML = `<div class="folha vazio">${c ? 'Não há horas lançadas para este caso no período.' : 'Escolha cliente, caso e período para ver a cobrança.'}</div>`; return;
+    $('folha').innerHTML = `<div class="folha vazio">${c ? 'Não há horas lançadas para este cliente no período.' : 'Escolha cliente e período para ver a cobrança.'}</div>`; return;
   }
   $('folha').innerHTML = `<div class="folha"><div class="folha-topo"><img src="assets/logo-claro.png" alt="Ventura Advogados"><div><b>${esc(c.cliente)}</b>${esc(c.caso)}<br>${c.ref}</div></div>
   <div class="rola"><table><thead><tr><th>Data</th><th>Profissional</th><th>Atividade</th><th>Categoria</th><th class="n">Tempo</th></tr></thead><tbody>${c.linhas.map(x => `<tr><td class="nw">${dataBR(x.data)}</td><td class="nw">${esc(x.profissional)}</td><td class="ativ">${esc(x.atividade)}</td><td class="nw">${esc(x.categoria)}</td><td class="n">${hm(x.minutos)}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="4" class="n">Horas trabalhadas</td><td class="n">${hm(c.minutos)}</td></tr></tfoot></table></div>
   <h2>Cálculo de honorários</h2>
   <div class="rola"><table><thead><tr><th>Categoria profissional</th><th class="n">Valor da hora</th><th class="n">Tempo</th><th class="n">Honorários</th></tr></thead><tbody>${c.categorias.map(p => `<tr><td>${esc(CATEGORIAS[p.categoria])}</td><td class="n">${brl(p.valorHora)}</td><td class="n">${hm(p.minutos)}</td><td class="n">${brl(p.valor)}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="2">Valor total</td><td class="n">${hm(c.minutos)}</td><td class="n">${brl(c.total)}</td></tr></tfoot></table></div></div>`;
 }
-$('c-cliente').onchange = () => { casosCobranca(); desenharCobranca(); };
 $('c-de').onchange = () => { if ($('c-ate').value < $('c-de').value) $('c-ate').value = $('c-de').value; desenharCobranca(); };
-['c-caso', 'c-ate'].forEach(i => $(i).onchange = desenharCobranca);
-function casosCobranca() { opcoes($('c-caso'), casosDe($('c-cliente').value, [...dados.clientes, ...dados.lancamentos])); }
+['c-cliente', 'c-ate'].forEach(i => $(i).onchange = desenharCobranca);
 
 let excelPronto;
 const carregarExcel = () => excelPronto = excelPronto || new Promise((ok, erro) => {
@@ -360,10 +346,9 @@ $('baixar').onclick = async () => {
 
 /* ---------- cadastros ---------- */
 function desenharCadastros() {
-  const item = (tipo, x, a, b, extra = '') => `<li><div>${esc(a)}<small>${esc(b)}</small></div>${extra}<button class="link" data-tipo="${tipo}" data-excluir="${esc(x.id)}" aria-label="Remover ${esc(a)}, ${esc(b)}">Remover</button></li>`;
-  $('cad-cli').innerHTML = [...dados.clientes].sort((a, b) => (a.cliente + a.caso).localeCompare(b.cliente + b.caso, 'pt-BR')).map(x => item('clientes', x, x.cliente, x.caso, `<label class="taxa">R$/hora <input type="number" min="1" step="0.01" value="${x.valorHora}" data-taxa="${esc(x.id)}" aria-label="Valor da hora de ${esc(x.cliente)}, ${esc(x.caso)}"></label>`)).join('');
+  const item = (tipo, x, a, b, extra = '') => `<li><div>${esc(a)}${b && `<small>${esc(b)}</small>`}</div>${extra}<button class="link" data-tipo="${tipo}" data-excluir="${esc(x.id)}" aria-label="Remover ${esc(a)}">Remover</button></li>`;
+  $('cad-cli').innerHTML = [...dados.clientes].sort((a, b) => a.cliente.localeCompare(b.cliente, 'pt-BR')).map(x => item('clientes', x, x.cliente, '', `<label class="taxa">R$/hora <input type="number" min="1" step="0.01" value="${x.valorHora}" data-taxa="${esc(x.id)}" aria-label="Valor da hora de ${esc(x.cliente)}"></label>`)).join('');
   $('cad-prof').innerHTML = [...dados.profissionais].sort((a, b) => a.sigla.localeCompare(b.sigla, 'pt-BR')).map(x => item('profissionais', x, x.sigla, CATEGORIAS[x.categoria] || x.categoria)).join('');
-  $('dl-cli').innerHTML = unicos(dados.clientes.map(x => x.cliente)).map(x => `<option value="${esc(x)}">`).join('');
 }
 $('cad-cli').addEventListener('change', async e => {
   const c = dados.clientes.find(x => x.id === e.target.dataset.taxa), v = Number(e.target.value);
@@ -375,7 +360,6 @@ $('cad-cli').addEventListener('change', async e => {
   desenhar();
 });
 $('n-valor').value = $('n-valor').defaultValue = VALOR_PADRAO;
-$('n-cliente').onchange = () => { const c = dados.clientes.find(x => mesmo(x.cliente, limpo('n-cliente'))); if (c) $('n-valor').value = c.valorHora; };
 $('n-cat').innerHTML = Object.entries(CATEGORIAS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
 function cadastro(form, tipo, montar, igual) {
   $(form).addEventListener('submit', async e => {
@@ -389,17 +373,14 @@ function cadastro(form, tipo, montar, igual) {
 }
 const limpo = id => $(id).value.trim().replace(/\s+/g, ' ');
 const mesmo = (a, b) => a.localeCompare(b, 'pt-BR', { sensitivity: 'base' }) === 0;
-cadastro('f-cli', 'clientes', () => {
-  const nome = limpo('n-cliente'), ja = dados.clientes.find(x => mesmo(x.cliente, nome));
-  return { cliente: ja ? ja.cliente : nome, caso: limpo('n-caso'), valorHora: Number($('n-valor').value) }; // maiúsculas e minúsculas diferentes são o mesmo cliente
-}, (x, i) => mesmo(x.cliente, i.cliente) && mesmo(x.caso, i.caso));
+cadastro('f-cli', 'clientes', () => ({ cliente: limpo('n-cliente'), caso: CASO, valorHora: Number($('n-valor').value) }), (x, i) => mesmo(x.cliente, i.cliente));
 cadastro('f-prof', 'profissionais', () => ({ sigla: limpo('n-sigla').toUpperCase(), categoria: $('n-cat').value }), (x, i) => mesmo(x.sigla, i.sigla));
 
 /* ---------- início ---------- */
 function desenhar() {
   desenharForm(); previa(); desenharMes(); desenharSugestoes();
   opcoes($('q-cliente'), clientesTodos(), 'Todos'); opcoes($('q-prof'), unicos(dados.lancamentos.map(x => x.profissional)), 'Todos'); desenharLista();
-  opcoes($('c-cliente'), clientesTodos()); casosCobranca(); desenharCobranca();
+  opcoes($('c-cliente'), clientesTodos()); desenharCobranca();
   desenharCadastros();
 }
 async function entrar() {

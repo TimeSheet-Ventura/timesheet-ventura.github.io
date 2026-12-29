@@ -75,7 +75,7 @@ input:hover,select:hover,textarea:hover{border-color:var(--marinho)}
 .filtros{display:flex;flex-wrap:wrap;gap:16px;align-items:end;margin:24px 0}
 .filtros .campo{flex:1 1 170px;max-width:290px}
 .soma{margin-left:auto;font-weight:650;padding-bottom:11px}
-.rola{overflow-x:auto;background:#fff;border:1px solid var(--linha);border-radius:8px}
+.rola{position:relative;overflow-x:auto;background:#fff;border:1px solid var(--linha);border-radius:8px}
 table{border-collapse:collapse;width:100%;font-size:.93rem}
 th{text-align:left;font-weight:650;background:var(--marinho);color:#fff;padding:11px 14px;white-space:nowrap}
 td{padding:12px 14px;border-top:1px solid var(--linha);vertical-align:top}
@@ -99,7 +99,7 @@ td small{display:block;color:var(--suave)}
 
 .colunas{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin:28px 0}
 .cad{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;margin:14px 0 18px}
-.cad-cli{grid-template-columns:1fr 1fr 96px auto}
+.cad-cli{grid-template-columns:1fr 110px auto}
 .cad-lista li>div{flex:1;min-width:0}
 .taxa{display:flex;align-items:center;gap:8px;font-weight:500;color:var(--suave);white-space:nowrap}
 .taxa input{width:96px;min-height:40px;padding:6px 8px;text-align:right;color:var(--texto)}
@@ -131,7 +131,7 @@ td small{display:block;color:var(--suave)}
 .email>header b{font-size:1.05rem}
 .email>header span{color:var(--suave);font-size:.9rem;overflow-wrap:anywhere}
 .alerta{background:#fff3cf;color:#5a4300;padding:9px 20px;font-size:.92rem}
-.sug{display:grid;grid-template-columns:150px 175px minmax(0,1fr) 190px;gap:14px;padding:18px 20px;align-items:end}
+.sug{display:grid;grid-template-columns:160px 230px 200px;gap:14px;padding:18px 20px;align-items:end}
 .sug+.sug{border-top:1px solid var(--linha)}
 .sug h3{grid-column:1/-1;font-size:.95rem;margin-bottom:-4px}
 .sug input,.sug select,.sug textarea{font-weight:400}
