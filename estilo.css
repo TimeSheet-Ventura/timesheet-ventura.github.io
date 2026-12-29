@@ -123,3 +123,23 @@ td small{display:block;color:var(--suave)}
 @media(max-width:960px){.lancar,.colunas{grid-template-columns:minmax(0,1fr)}.topo{flex-wrap:wrap;gap:0 16px;padding:0 18px}.topo img{height:28px;margin:14px auto 8px 0}.topo nav{order:3;flex-basis:100%}.topo nav button{padding:0 12px}main{padding:26px 18px 70px}.aviso-teste{padding:9px 18px}}
 .topo nav{scrollbar-width:none}
 @media(max-width:600px){.topo nav{justify-content:space-between;gap:0}.topo nav button{padding:0 3px;font-size:.84rem}.linha,.cad,.cad-cli{grid-template-columns:minmax(0,1fr)}.filtros .campo{max-width:none;flex-basis:100%}.folha-topo{flex-direction:column;align-items:flex-start}.folha-topo div{text-align:left}.soma{margin-left:0}.rodape-form{flex-wrap:wrap}.previa{flex-basis:100%}.rodape-form .btn{flex:1}}
+
+.conta{background:var(--verm);color:#fff;border-radius:9px;padding:1px 7px;font-size:.78rem;font-weight:700;margin-left:4px}
+.intro{max-width:74ch;margin-top:10px}
+.email{background:#fff;border:1px solid var(--linha);border-radius:8px;margin-bottom:18px;overflow:hidden}
+.email>header{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:baseline;padding:14px 20px;background:#eceef6}
+.email>header b{font-size:1.05rem}
+.email>header span{color:var(--suave);font-size:.9rem;overflow-wrap:anywhere}
+.alerta{background:#fff3cf;color:#5a4300;padding:9px 20px;font-size:.92rem}
+.sug{display:grid;grid-template-columns:150px 175px minmax(0,1fr) 190px;gap:14px;padding:18px 20px;align-items:end}
+.sug+.sug{border-top:1px solid var(--linha)}
+.sug h3{grid-column:1/-1;font-size:.95rem;margin-bottom:-4px}
+.sug input,.sug select,.sug textarea{font-weight:400}
+.sug .larga{grid-column:1/-1}
+.sug .tempo input{width:68px;padding:8px}
+.sug-acoes{grid-column:1/-1;display:flex;align-items:center;gap:18px}
+.sug-acoes .erro{flex:1}
+.sug-acoes .link{margin-left:auto}
+.folha .honor{max-width:760px}
+@media(max-width:960px){.sug{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.sug{grid-template-columns:minmax(0,1fr)}.topo nav{flex-wrap:wrap;justify-content:flex-start}.topo nav button{padding:0 8px}.sug-acoes{flex-wrap:wrap}}

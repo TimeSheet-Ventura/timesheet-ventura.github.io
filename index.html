@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilo.css?v=2">
+<link rel="stylesheet" href="estilo.css?v=3">
 </head>
 <body>
 
@@ -29,6 +29,7 @@
     <img src="assets/logo-escuro.png" alt="Ventura Advogados" width="720" height="139">
     <nav aria-label="Seções">
       <button data-aba="lancar">Lançar horas</button>
+      <button data-aba="sugestoes">Sugestões <span id="s-conta" class="conta" hidden></span></button>
       <button data-aba="lista">Lançamentos</button>
       <button data-aba="cobranca">Cobrança</button>
       <button data-aba="cadastros">Cadastros</button>
@@ -83,6 +84,17 @@
       </aside>
     </section>
 
+    <section id="aba-sugestoes" class="aba" hidden>
+      <h1>Sugestões</h1>
+      <p class="intro">Rascunhos feitos a partir dos e-mails da equipe aos clientes. O tempo é um padrão (2h por e-mail e 0h30 de revisão do sócio): <strong>ajuste para o tempo realmente trabalhado antes de aprovar.</strong> Só o que for aprovado entra na cobrança.</p>
+      <div class="filtros">
+        <div class="campo"><label for="s-cliente">Cliente</label><select id="s-cliente"></select></div>
+        <div class="campo"><label for="s-prof">Profissional</label><select id="s-prof"></select></div>
+        <p class="soma" id="s-soma"></p>
+      </div>
+      <div id="s-lista"></div>
+    </section>
+
     <section id="aba-lista" class="aba" hidden>
       <h1>Lançamentos</h1>
       <div class="filtros">
@@ -135,6 +147,6 @@
   </main>
 </div>
 <div id="aviso" class="aviso" role="status"></div>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
